@@ -180,7 +180,8 @@ func _tab_pad() -> Control:
 	var rows := [
 		["Laufen", "D-Pad / linker Stick"], ["Springen", "A  (oder D-Pad hoch)"], ["Angriff", "X"],
 		["Blocken / Parieren", "LB / L2"], ["Ausweichrolle", "B"], ["Zytokin-Puls", "Y"],
-		["Antikörper-Wurf", "RB"], ["Zellreparatur", "Select / R2"], ["Pause", "Start"],
+		["Antikörper-Wurf", "RB"], ["Zellreparatur", "R2 / rechter Stick drücken"], ["Pause / Menü", "Start oder Select"],
+		["Menü: Bestätigen / Zurück", "A / B"],
 		["Maus: Angriff / Block", "Linksklick / Rechtsklick"], ["Maus: Rolle", "Mittelklick"],
 		["Maus: Fähigkeiten", "Seitentasten 1 / 2"],
 	]

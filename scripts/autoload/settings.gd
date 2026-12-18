@@ -51,9 +51,11 @@ const PAD_BUTTONS := {
 	"dodge": [JOY_BUTTON_B],
 	"skill1": [JOY_BUTTON_Y],
 	"skill2": [JOY_BUTTON_RIGHT_SHOULDER],
-	"heal": [JOY_BUTTON_BACK],
-	"pause": [JOY_BUTTON_START],
+	"heal": [JOY_BUTTON_RIGHT_STICK],
+	"pause": [JOY_BUTTON_START, JOY_BUTTON_BACK],
 }
+## Gamepad-Tasten für Godots Menü-Aktionen.
+const UI_PAD_BUTTONS := [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]
 const PAD_AXES := {
 	"move_left": [[JOY_AXIS_LEFT_X, -1.0]],
 	"move_right": [[JOY_AXIS_LEFT_X, 1.0]],
@@ -106,8 +108,9 @@ func is_mobile() -> bool:
 	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
+## Beenden gibt es überall außer im Browser (dort schließt man den Tab).
 func can_quit() -> bool:
-	return not OS.has_feature("web") and not OS.has_feature("mobile")
+	return not OS.has_feature("web")
 
 
 # ---------------------------------------------------------------------------
@@ -232,6 +235,14 @@ func apply_input() -> void:
 			jm.axis = ax[0]
 			jm.axis_value = ax[1]
 			InputMap.action_add_event(a, jm)
+	# Godots Menü-Aktionen kennen von Haus aus keine Gamepad-Bestätigung:
+	# A bestätigt, B geht zurück (sonst klappt nur der Titel „beliebige Taste“).
+	for pair in UI_PAD_BUTTONS:
+		var jb := InputEventJoypadButton.new()
+		jb.device = ALL_DEVICES
+		jb.button_index = pair[1]
+		if not InputMap.action_has_event(pair[0], jb):
+			InputMap.action_add_event(pair[0], jb)
 
 
 ## Belegt einen Tastatur-Slot neu. Ist die Taste schon anderswo belegt,

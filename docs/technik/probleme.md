@@ -50,6 +50,9 @@ Ausführlich: [leistung.md](leistung.md) (Ruckeln im Browser), [eingabe.md](eing
 |---|---|---|
 | Auf dem Anbernic RG552 reagierten A, B, X, Y im Spiel nicht; Menü-Navigation mit Steuerkreuz und Stick ging | `Settings.apply_input()` legte `InputEventJoypadButton`/`-Motion` ohne Geräteangabe an. Godot setzt dann `device = 0`, die Aktion passt nur zum ersten Controller. Das eingebaute Pad des Handhelds hat eine andere Nummer. Die Menüs nutzen Godots Standardaktionen (`ui_*`), die für alle Geräte gelten (`device = -1`) | Alle Gamepad-Ereignisse mit `device = -1` (`Settings.ALL_DEVICES`). Eingabetest 9b prüft Controller mit Gerätenummer 1, 2, 3, 5. Live-Anzeige „Zuletzt erkannt“ unter Einstellungen → Gamepad & Maus |
 
+| A bestätigte im Menü nur ein einziges Mal (RG552); Steuerkreuz/Stick navigierten | Godots `ui_accept` enthält in 4.8 nur Enter/Leertaste, `ui_cancel` nur Esc. Das „eine Mal“ war das Titelbild, das auf jede Taste reagiert | `Settings.apply_input()` ergänzt A → `ui_accept`, B → `ui_cancel` (device -1). UI-Test bedient Menü und Pause nur mit dem Gamepad |
+| Im Test baute jeder A-Druck das Hauptmenü neu auf | `show_menu()` direkt aufgerufen, `on_title` blieb gesetzt („beliebige Taste“ aktiv) | `_set_screen()` beendet den Titelmodus bei jedem Bildschirmwechsel |
+
 ## Oberfläche
 
 | Problem | Lösung |

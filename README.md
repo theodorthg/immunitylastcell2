@@ -33,9 +33,10 @@ Engine: **Godot 4.8 stable** (GDScript, Renderer „GL Compatibility“), siehe
 | Ausweichrolle | L / Umschalt | Mittelklick | B |
 | Zytokin-Puls | U / Q | Maustaste 4 | Y |
 | Antikörper-Wurf | I / E | Maustaste 5 | RB |
-| Zellreparatur (heilen) | H / R | – | Back / RT |
+| Zellreparatur (heilen) | H / R | – | RT / rechter Stick drücken |
 | Durch Plattform fallen | S + Springen | – | runter + A |
-| Pause | Esc / P | Pause-Knopf | Start |
+| Pause / Menü | Esc / P | Pause-Knopf | Start oder Select |
+| Menü: Bestätigen / Zurück | Enter / Esc | Klick | A / B |
 | Vollbild (Desktop) | F11 | – | – |
 
 Rot leuchtende Angriffe (mit Warndreieck) sind **nicht blockbar**: ausweichen oder springen.

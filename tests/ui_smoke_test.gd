@@ -19,6 +19,20 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 
 
+## Simuliert einen Gamepad-Tastendruck (Gerät 1 wie ein eingebautes Handheld-Pad).
+func pad(b: JoyButton) -> void:
+	var e := InputEventJoypadButton.new()
+	e.device = 1
+	e.button_index = b
+	e.pressed = true
+	Input.parse_input_event(e)
+	await frames(3)
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await frames(8)
+
+
 func check(cond: bool, msg: String) -> void:
 	if cond:
 		print("  ok    ", msg)
@@ -41,6 +55,24 @@ func _go() -> void:
 		check(texts.has(t), "Menüpunkt „%s“ vorhanden" % t)
 	var all_text := " ".join(texts)
 	check(all_text.to_lower().find("demo") < 0, "Kein „Demo“ im Hauptmenü")
+	check(texts.has("Beenden"), "Menüpunkt „Beenden“ vorhanden (außer im Browser)")
+
+	# Nur mit dem Gamepad: A bestätigt, B geht zurück (Fehler auf dem RG552:
+	# A wirkte nur auf dem Titelbild, weil ui_accept keine Gamepad-Taste hatte).
+	for b in menu.find_children("*", "Button", true, false):
+		if (b as Button).text == "Einstellungen":
+			(b as Button).grab_focus()
+	await pad(JOY_BUTTON_A)
+	check(main.screen is SettingsScreen, "Gamepad A öffnet den fokussierten Menüpunkt")
+	await pad(JOY_BUTTON_B)
+	check(main.screen is MainMenu, "Gamepad B führt zurück ins Hauptmenü")
+	for b in main.screen.find_children("*", "Button", true, false):
+		if (b as Button).text == "Bestenliste":
+			(b as Button).grab_focus()
+	await pad(JOY_BUTTON_A)
+	check(main.screen is LeaderboardScreen, "Gamepad A wirkt auch beim zweiten Mal")
+	await pad(JOY_BUTTON_B)
+	check(main.screen is MainMenu, "… und B wieder zurück")
 
 	main.show_settings()
 	await frames(5)
@@ -66,12 +98,15 @@ func _go() -> void:
 	await frames(30)
 	var g: Game = main.game
 	check(g != null and g.state == "play", "Partie läuft")
-	g.toggle_pause()
-	await frames(5)
-	check(g.state == "pause" and g.overlay is PauseMenu, "Pausenmenü öffnet")
-	g.toggle_pause()
-	await frames(5)
-	check(g.state == "play", "Pause wird beendet")
+	await pad(JOY_BUTTON_START)
+	check(g.state == "pause" and g.overlay is PauseMenu, "Gamepad Start öffnet das Pausenmenü")
+	await pad(JOY_BUTTON_START)
+	check(g.state == "play", "Start beendet die Pause wieder")
+	await pad(JOY_BUTTON_BACK)
+	check(g.state == "pause", "Gamepad Select öffnet das Pausenmenü")
+	await pad(JOY_BUTTON_B)
+	check(g.state == "play", "B im Pausenmenü setzt das Spiel fort")
+	await frames(20)
 	g.player.hp = 0.0
 	g.player.die()
 	await frames(200)

@@ -1,6 +1,6 @@
 class_name MainMenu
 extends UiScreen
-## Hauptmenü: Spiel fortsetzen, Neues Spiel, Einstellungen, Bestenliste (+ Beenden am Desktop).
+## Hauptmenü: Spiel fortsetzen, Neues Spiel, Einstellungen, Bestenliste (+ Beenden, außer im Browser).
 
 signal continue_game
 signal new_game

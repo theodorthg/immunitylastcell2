@@ -319,7 +319,7 @@ func key_label(action: String) -> String:
 				"skill1": "Puls", "skill2": "Anti", "heal": "Heil"}.get(action, action)
 		"pad":
 			return {"move": "D-Pad/Stick", "jump": "A", "attack": "X", "block": "LB/L2", "dodge": "B",
-				"skill1": "Y", "skill2": "RB", "heal": "Select/R2"}.get(action, action)
+				"skill1": "Y", "skill2": "RB", "heal": "R2"}.get(action, action)
 	match action:
 		"move":
 			return "%s/%s" % [Settings.hint("move_left"), Settings.hint("move_right")]

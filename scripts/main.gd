@@ -66,6 +66,9 @@ func _process(delta: float) -> void:
 
 
 func _set_screen(s: Control) -> void:
+	# Jeder Bildschirmwechsel beendet den Titelmodus („beliebige Taste“),
+	# sonst baut ein Druck auf A das Menü neu auf, statt zu bestätigen.
+	on_title = false
 	if screen and is_instance_valid(screen):
 		screen.queue_free()
 	screen = s
