@@ -95,7 +95,8 @@ Projekt fortführen. Sprache im Projekt: **Deutsch** (Kommentare, Doku, Spieltex
 - Linux-Build wurde exportiert, aber mangels Linux/WSL auf dem Entwicklungsrechner
   nicht gestartet.
 - Getestetes Android-Gerät: Anbernic RG552 (APK per Dateiübertragung installiert; ADB kam dort
-  nicht zustande).
+  nicht zustande). Läuft mit Tastenlayout „Nintendo / Handheld“ (A rechts), vom Auftraggeber
+  am 18.12.2026 bestätigt: Menü, Spiel, A/B korrekt.
 - Android-APK ist mit dem Debug-Keystore signiert. Für den Play Store einen
   Release-Keystore anlegen (nicht ins Git!).
 - Der Autopilot (`tests/autopilot.gd`) eignet sich als Balancing-Werkzeug: Der
