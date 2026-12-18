@@ -4,6 +4,7 @@ extends Node
 ## passende Momente (Block, Rolle, Schockwelle, Boss …) und speichert PNGs.
 ##
 ##   Godot --path . --resolution 1280x720 --script res://tests/runner.gd -- res://tests/capture_screens.gd 600
+##   (CAPTURE_ONLY=einstellungen: nur Titel, Menü und Einstellungs-Reiter)
 
 const Autopilot := preload("res://tests/autopilot.gd")
 const OUT := "res://docs/media/screens"
@@ -75,6 +76,21 @@ func _go() -> void:
 	tabs.current_tab = 0
 	await frames(10)
 	await shot("04b_einstellungen_audio")
+	# Gamepad im Nintendo-Layout (wie auf dem Anbernic RG552), danach Maus
+	Settings.set_pad_layout(1)
+	main.show_settings()
+	await frames(10)
+	tabs = main.screen.find_children("*", "TabContainer", true, false)[0]
+	tabs.current_tab = 4
+	await frames(20)
+	await shot("04c_einstellungen_gamepad")
+	tabs.current_tab = 5
+	await frames(20)
+	await shot("04d_einstellungen_maus")
+	Settings.set_pad_layout(0)
+	if OS.get_environment("CAPTURE_ONLY") == "einstellungen":
+		get_tree().quit()
+		return
 	SaveData.scores = [
 		{"name": "Leukos", "color": 0, "time": 1462.3, "deaths": 4, "difficulty": 1, "kills": 96, "date": "2026-12-18"},
 		{"name": "Phago", "color": 3, "time": 1580.9, "deaths": 7, "difficulty": 1, "kills": 101, "date": "2026-12-17"},

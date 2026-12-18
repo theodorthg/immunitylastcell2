@@ -115,6 +115,8 @@ slide('Auftrag', header(SP, 'Die letzte weiße Blutzelle gegen die Sepsis')
 image_slide(SP, 'Hauptmenü', SHOTS / '02_hauptmenue.png')
 image_slide(SP, 'Zelle erschaffen: Name und Farbe', SHOTS / '03_charakter.png')
 image_slide(SP, 'Einstellungen: freie Tastenbelegung', SHOTS / '04_einstellungen_tastatur.png')
+two_images(SP, 'Gamepad und Maus frei belegbar', SHOTS / '04c_einstellungen_gamepad.png',
+           SHOTS / '04d_einstellungen_maus.png', 'Tastenlayout Xbox / Nintendo (A rechts)', 'Jede Maustaste jeder Aktion')
 image_slide(SP, 'Raum I – Nahkampf', SHOTS / '07_nahkampf.png')
 two_images(SP, 'Block und Parade', SHOTS / '08_block.png', SHOTS / '09_parade.png',
            'Block: 0 Schaden, kostet Ausdauer', 'Parade: Block im letzten Moment')
@@ -216,15 +218,24 @@ adr_slide('Auszüge: Flüssig und ohne verschluckte Tasten',
 # Qualität --------------------------------------------------------------------
 slide('Tests', header(QA, 'Automatische Tests')
       + cards([('41', 'Skripte fehlerfrei geparst'), ('105', 'Kampftests: Block, Parade, Rolle je Angriff'),
-               ('12', 'Eingabetests mit echten Ereignissen'), ('18', 'Oberflächen-Prüfungen'),
+               ('26', 'Eingabetests mit echten Ereignissen'), ('36', 'Oberflächen-Prüfungen, auch nur per Gamepad'),
                ('11 / 11', 'Räume: Autopilot spielt bis zum Sieg'), ('20 / 20', 'Tastendrücke in echtem Chrome')],
               gs='gCardQ', big='tStatBig', small='tCardSmall'))
 image_slide(QA, 'Leistung im Browser', DIAG / 'leistung.png')
+slide('Praxistest Handheld', header(QA, 'Praxistest: Android-Handheld Anbernic RG552')
+      + cards([('Gerät ≠ 0', 'Tasten galten nur für Controller 0 → jetzt alle (device = -1)'),
+               ('A nur einmal', 'Menü ohne Gamepad-Bestätigung → A / B ergänzt, Start / Select = Pause'),
+               ('A ↔ B', 'Handheld trägt A rechts → Tastenlayout Xbox / Nintendo'),
+               ('Touch-Wahl', 'per Gamepad kaum erreichbar → LB / RB wechseln Reiter')],
+              y=3.1, cols=2, h=3.3, gs='gCardQ', big='tCardBig', small='tCardSmall')
+      + frame_text(1.0, 10.9, 26.0, 2.0, [('pCenter', [('tCardSmall',
+          'Jeder Fund bekam zuerst einen Test, der den Fehler nachstellt, dann die Korrektur. '
+          'Neue APK per Dateiübertragung aufs Gerät, vom Nutzer bestätigt.')])]))
 
 # Werkzeuge -------------------------------------------------------------------
 slide('Plattformen', header(TO, 'Ein Projekt, vier Plattformen')
       + cards([('Web', 'WebGL 2, ohne Threads\nläuft auf jedem Webspace'), ('Windows', 'Tastatur + Maus, Gamepad\n106 MB, gestartet'),
-               ('Linux', 'x86_64, 78 MB\ngebaut'), ('Android', 'Querformat, Touch / D-Pad\nAPK 57 MB')],
+               ('Linux', 'x86_64, 78 MB\ngebaut'), ('Android', 'Querformat, Touch / D-Pad\nAPK 57 MB, auf RG552 gespielt')],
               cols=4, h=6.0, gs='gCardT', big='tCardBig', small='tCardSmall'))
 cmds = ('git clone https://github.com/theodorthg/immunitylastcell2.git\n'
         'cd immunitylastcell2\n'

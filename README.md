@@ -62,6 +62,20 @@ Android zusätzlich: `tools\setup.ps1 -Android` bzw. `bash tools/setup.sh --andr
 Die Godot-Binärdateien, Export-Templates, das Android-SDK und ffmpeg liegen **nicht** im
 Repository. Die Setup-Skripte laden sie nach `tools/` (Ordner ist in `.gitignore`).
 
+Was sonst noch nicht im Repository liegt (bewusst):
+
+- **Builds** (`build/`): mit den Export-Befehlen unten neu erzeugen.
+- **Android-Signatur:** Godot legt beim ersten Export selbst einen Debug-Keystore an. Im
+  Editor unter *Editor → Editoreinstellungen → Export → Android* den SDK-Pfad
+  (`tools/android-sdk`) und das JDK 17 eintragen. Für den Play Store einen eigenen
+  Release-Keystore anlegen und sicher aufbewahren, nicht ins Git.
+- **Sitzungsprotokoll von Claude Code:** `docs/tools/make_transcript.py` liest es vom
+  Entwicklungsrechner. Das fertige `docs/Sitzungstranskript.odt` liegt im Repository, neu
+  erzeugen lässt es sich nur dort. Den Projektkontext für Claude enthält `CLAUDE.md`.
+- **Optionale Werkzeuge** für Doku und Medien: Python 3 (Transkript, Präsentation),
+  LibreOffice (Prüfung der .odt/.odp), Chrome oder Edge (Diagramme, Browsertests), Node.js 22
+  (Webserver, MCP), ffmpeg (`setup.ps1 -Ffmpeg`, nur für Musik/Video).
+
 ## Tests
 
 ```bash

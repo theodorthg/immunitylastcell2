@@ -49,6 +49,8 @@ SCRUB = [
     (re.compile(r'[A-Za-z0-9._%+-]+@mail\.de'), '[E-Mail]'),
     (re.compile(r'C:[\\/]+Users[\\/]+[^\\/\s"\']+', re.I), '%USERPROFILE%'),
     (re.compile(r'/c/Users/[^/\s"\']+', re.I), '%USERPROFILE%'),
+    # Windows-Benutzername auch außerhalb von Pfaden (z. B. Besitzer in „ls -la“)
+    (re.compile(r'\b' + re.escape(Path.home().name) + r'\b', re.I), '[Benutzer]'),
 ]
 
 
@@ -128,6 +130,31 @@ CHAPTERS = [
     ('14:25:49', 'Transkript, Präsentation und Git',
      'Das Transkript wird aus dem echten Sitzungsprotokoll erzeugt, nicht nacherzählt. Zum Schluss alles '
      'committen. Den Push übernimmt der Nutzer, weil die GitHub-Anmeldung im Browser seine Sache ist.'),
+    ('15:36:40', 'Veröffentlichung auf GitHub',
+     'Repository-Name vom Nutzer übernehmen, Clone-Adresse in README und Präsentation anpassen, dann pushen. '
+     'Die Anmeldung läuft über den Git Credential Manager im Browser, die Zugangsdaten gibt der Nutzer selbst ein.'),
+    ('15:52:17', 'Test auf dem Android-Handheld Anbernic RG552',
+     'ADB fand das Gerät nicht, weil es sich nur zur Dateiübertragung meldete (USB-PID 0007 statt 0017 mit '
+     'ADB-Schnittstelle). Statt weiter zu raten: APK per MTP in den Download-Ordner kopieren und den Nutzer '
+     'am Gerät installieren lassen.'),
+    ('15:59:39', 'Gamepad-Tasten auf dem Handheld',
+     'Menü-Navigation ging, A/B/X/Y nicht: Godots ui_*-Aktionen gelten für alle Geräte, die eigenen '
+     'Gamepad-Ereignisse hatten dagegen device = 0. Das eingebaute Pad hat eine andere Nummer. '
+     'Fix: device = -1, belegt mit einem Test für Controller 1, 2, 3 und 5.'),
+    ('16:13:26', 'Menü-Bestätigung, Pause und Beenden',
+     'A bestätigte „genau einmal“: Das war das Titelbild, das auf jede Taste reagiert. ui_accept/ui_cancel '
+     'kennen in Godot 4.8 keine Gamepad-Taste. Dazu Start/Select für die Pause und „Beenden“ auch auf Android.'),
+    ('16:20:27', 'Touch-Wahl per Gamepad, ADB-Ursache',
+     'Die Touch-Einstellung gab es schon, sie war mit dem Gamepad nur schwer erreichbar. LB/RB wechseln '
+     'jetzt die Reiter. Bei ADB fand sich eine blockierende Firewall-Regel, die aber nur WLAN-ADB betrifft. '
+     'Sicherheitseinstellungen ändert der Nutzer selbst.'),
+    ('16:25:55', 'Freie Belegung für Gamepad und Maus',
+     'Godot zählt Gamepad-Tasten nach Position, das RG552 trägt „A“ rechts (Nintendo-Anordnung). Ein '
+     'Tastenlayout-Schalter tauscht A↔B und X↔Y samt Menü-Bestätigung. Dazu wie bei der Tastatur freie '
+     'Belegung für Gamepad und Maus mit Tausch statt Doppelbelegung.'),
+    ('17:23:20', 'Transkript und Präsentation aktualisiert',
+     'Die Ergebnisse vom echten Gerät gehören in die Unterlagen: neue Kapitel, neue Folien und Screenshots '
+     'der Einstellungen.'),
 ]
 
 
@@ -221,7 +248,18 @@ def chronicle(log):
                 elif b.get('type') == 'tool_use' and b['id'] not in seen:
                     seen.add(b['id'])
                     rows.append((stamp, 'tool', (b['name'], b.get('input', {}), b['id'])))
-    return rows, results
+    # Nach einer Kontext-Zusammenfassung stehen Zeilen nicht streng chronologisch
+    # in der Datei; außerdem können Nutzereingaben doppelt vorkommen.
+    rows.sort(key=lambda r: r[0] or '')
+    uniq, seen_user = [], set()
+    for r in rows:
+        if r[1] == 'user':
+            k = (r[0][:19], r[2][:200])
+            if k in seen_user:
+                continue
+            seen_user.add(k)
+        uniq.append(r)
+    return uniq, results
 
 
 def build():
@@ -249,11 +287,14 @@ def build():
     h2('Ergebnis auf einen Blick')
     act('Spielbares 2D-Actionspiel mit 10 Kampfräumen und Bosskampf, fünf Bakterienarten, Block/Parade/'
         'Ausweichrolle mit I-Frames, Evolution mit 15 Mutationen und Immungedächtnis, Titelbild mit Hauptmenü, '
-        'Einstellungen (Audio, Tasten, Touch), Charakter mit Name und Farbe, Bestenliste nach Spielzeit.')
+        'Einstellungen (Audio, Touch; Tastatur, Gamepad und Maus frei belegbar), Charakter mit Name und Farbe, '
+        'Bestenliste nach Spielzeit.')
     act('Exporte: Web (getestet in Chrome und im integrierten Browser), Windows (gestartet), Android-APK '
-        '(Querformat, geprüft), Linux (gebaut).')
-    act('Tests: 41 Skripte fehlerfrei, 105 Kampftests, 12 Eingabetests, Oberflächentest, Gesamtdurchlauf '
-        'aller 11 Räume durch einen Autopiloten.')
+        '(vom Nutzer auf dem Handheld Anbernic RG552 gespielt), Linux (gebaut).')
+    act('Tests: 41 Skripte fehlerfrei, 105 Kampftests, 26 Eingabetests (auch Controller ≠ 0, Umbelegung, '
+        'Nintendo-Layout), Oberflächentest mit reiner Gamepad-Bedienung, Gesamtdurchlauf aller 11 Räume '
+        'durch einen Autopiloten.')
+    act('Veröffentlicht auf GitHub: theodorthg/immunitylastcell2.')
     act('Browser-Leistung Raum IX: 12 → 57 FPS (VSync-Grenze), Draw Calls 843 → 147. '
         'Tastendrücke: 20 von 20 kurzen Drücken kommen in echtem Chrome an.')
     img(SHOTS / '01_titel.png', 'Abb. 1: Titelbild mit Hauptmenü', 14)
