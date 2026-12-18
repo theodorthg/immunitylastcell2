@@ -168,6 +168,45 @@ func _go() -> void:
 	check(p.ctrl.presses_taken - c0 == 1, "Analog-Trigger RT zählt als genau ein Druck (%d)" % (p.ctrl.presses_taken - c0))
 	await phys(60)
 
+	# 9b) Controller mit Gerätenummer ≠ 0 (eingebautes Pad eines Android-Handhelds,
+	#     zweiter Controller): Tasten und Stick müssen genauso wirken.
+	for dev in [1, 5]:
+		jb = InputEventJoypadButton.new()
+		jb.device = dev
+		jb.button_index = JOY_BUTTON_B
+		jb.pressed = true
+		Input.parse_input_event(jb)
+		jb = jb.duplicate()
+		jb.pressed = false
+		Input.parse_input_event(jb)
+		await phys(2)
+		check(p.state == "dodge", "Gamepad-Taste B von Gerät %d löst die Rolle aus" % dev)
+		await phys(50)
+	var y1 := p.position.y
+	jb = InputEventJoypadButton.new()
+	jb.device = 2
+	jb.button_index = JOY_BUTTON_A
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	await phys(6)
+	jb = jb.duplicate()
+	jb.pressed = false
+	Input.parse_input_event(jb)
+	check(p.position.y < y1 - 20.0, "Gamepad-Taste A von Gerät 2 springt")
+	await phys(60)
+	var x1 := p.position.x
+	var st := InputEventJoypadMotion.new()
+	st.device = 3
+	st.axis = JOY_AXIS_LEFT_X
+	st.axis_value = 1.0
+	Input.parse_input_event(st)
+	await phys(30)
+	st = st.duplicate()
+	st.axis_value = 0.0
+	Input.parse_input_event(st)
+	check(p.position.x - x1 > 100.0, "Linker Stick von Gerät 3 läuft (%.0f px)" % (p.position.x - x1))
+	await phys(30)
+
 	# 10) Touch-Overlay speist Aktionen ein (wie touch_controls.gd)
 	for pr in [true, false]:
 		var ae := InputEventAction.new()

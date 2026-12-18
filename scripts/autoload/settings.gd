@@ -202,6 +202,10 @@ func apply_window() -> void:
 # ---------------------------------------------------------------------------
 # Eingabe
 # ---------------------------------------------------------------------------
+## Geräte-ID „alle Geräte“ für InputMap-Ereignisse (wie in den Projekteinstellungen).
+const ALL_DEVICES := -1
+
+
 func apply_input() -> void:
 	for pair in ACTIONS:
 		var a: String = pair[0]
@@ -214,12 +218,17 @@ func apply_input() -> void:
 				var ev := InputEventKey.new()
 				ev.physical_keycode = int(kc) as Key
 				InputMap.action_add_event(a, ev)
+		# Gamepad-Ereignisse gelten für ALLE Controller (device -1). Ohne das
+		# setzt Godot Gerät 0, und eingebaute Pads von Android-Handhelds
+		# (z. B. Anbernic RG552) mit anderer Gerätenummer bleiben stumm.
 		for b in PAD_BUTTONS.get(a, []):
 			var jb := InputEventJoypadButton.new()
+			jb.device = ALL_DEVICES
 			jb.button_index = b
 			InputMap.action_add_event(a, jb)
 		for ax in PAD_AXES.get(a, []):
 			var jm := InputEventJoypadMotion.new()
+			jm.device = ALL_DEVICES
 			jm.axis = ax[0]
 			jm.axis_value = ax[1]
 			InputMap.action_add_event(a, jm)

@@ -67,7 +67,7 @@ tools/run_tests.sh combat   # einzeln: parse | combat | input | ui | full
 |---|---|
 | parse | alle Skripte kompilieren |
 | combat | 105 Prüfungen: jeder Gegnerangriff ungeschützt, geblockt (0 Schaden), bei leerer Ausdauer (Deckung bricht, 0 Schaden), pariert, ausgewichen; Sprung über Gegner, Durchrollen, Block von hinten wirkungslos, Reichweiten, Kombo, Fähigkeiten, Mutationen, Gedächtnis, Speichern |
-| input | echte Tastatur-/Maus-/Gamepad-/Touch-Ereignisse, kein Druck geht verloren (auch während Treffer-Stopps) |
+| input | 16 Prüfungen mit echten Tastatur-/Maus-/Gamepad-/Touch-Ereignissen, auch Controller mit Gerätenummer ≠ 0; kein Druck geht verloren (auch während Treffer-Stopps) |
 | ui | Titel, Menü, Einstellungen, Bestenliste, Charakter, Pause, Tod, Evolution, Sieg |
 | full | Autopilot spielt das ganze Spiel von Raum I bis zum Sieg über Septikor |
 

@@ -6,6 +6,8 @@ extends UiScreen
 var capture_action := ""
 var capture_slot := -1
 var capture_button: Button
+var pad_probe: Label
+var pad_list: Label
 var key_buttons := {}     ## "action:slot" -> Button
 
 
@@ -190,7 +192,44 @@ func _tab_pad() -> Control:
 		h.add_child(UiTheme.label(str(r[1]), 18, Gfx.GOLD))
 		p.get_child(0).add_child(h)
 	p.get_child(0).add_child(UiTheme.label("Bluetooth-D-Pads werden als Gamepad erkannt.", 15, Gfx.TEXT_DIM))
+	# Eingabetest: zeigt live, was das Spiel empfängt (hilft bei Handhelds
+	# und Controllern, die ihre Tasten ungewöhnlich melden).
+	pad_list = UiTheme.label(_pad_names(), 16, Gfx.TEXT_DIM)
+	p.get_child(0).add_child(pad_list)
+	pad_probe = UiTheme.label("Eingabetest: beliebige Taste drücken …", 18, Gfx.TEXT)
+	p.get_child(0).add_child(pad_probe)
 	return p
+
+
+func _pad_names() -> String:
+	var ids := Input.get_connected_joypads()
+	if ids.is_empty():
+		return "Kein Gamepad verbunden."
+	var parts: PackedStringArray = []
+	for id in ids:
+		parts.append("%d: %s" % [id, Input.get_joy_name(id)])
+	return "Verbundene Gamepads – " + "   ".join(parts)
+
+
+## Beschreibt ein Eingabeereignis für den Eingabetest (Gerät, Taste, Aktion).
+static func describe_input(event: InputEvent) -> String:
+	var what := ""
+	if event is InputEventJoypadButton:
+		what = "Gamepad-Taste %d" % (event as InputEventJoypadButton).button_index
+	elif event is InputEventJoypadMotion:
+		var jm := event as InputEventJoypadMotion
+		what = "Gamepad-Achse %d = %.1f" % [jm.axis, jm.axis_value]
+	elif event is InputEventKey:
+		var k := event as InputEventKey
+		var code := k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+		what = "Taste %s (Code %d)" % [OS.get_keycode_string(code), int(code)]
+	else:
+		return ""
+	var acts: PackedStringArray = []
+	for pair in Settings.ACTIONS:
+		if event.is_action(str(pair[0])):
+			acts.append(str(pair[1]))
+	return "%s · Gerät %d · %s" % [what, event.device, ", ".join(acts) if not acts.is_empty() else "keine Spielaktion"]
 
 
 func _start_capture(a: String, slot: int, b: Button) -> void:
@@ -201,6 +240,12 @@ func _start_capture(a: String, slot: int, b: Button) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if pad_probe and is_instance_valid(pad_probe) and pad_probe.is_visible_in_tree() and event.is_pressed() \
+			and not event.is_echo() and not (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < 0.5):
+		var txt := describe_input(event)
+		if txt != "":
+			pad_probe.text = "Zuletzt erkannt: " + txt
+			pad_list.text = _pad_names()
 	if capture_action == "":
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():

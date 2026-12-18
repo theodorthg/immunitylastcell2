@@ -81,6 +81,8 @@ Projekt fortführen. Sprache im Projekt: **Deutsch** (Kommentare, Doku, Spieltex
   Vollbild-Controls (sonst bleibt die Größe 0, siehe docs/technik/probleme.md).
 - `ConfigFile.get_value(section, key, null)` wirft Fehler. Erst `has_section_key` prüfen.
 - Texte mit `%` in Format-Strings als `%%` schreiben.
+- Gamepad-Ereignisse für die InputMap immer mit `device = -1` anlegen (alle Controller),
+  sonst reagiert nur Gerät 0 (eingebaute Pads von Android-Handhelds bleiben stumm).
 - Neue Gegner: Unterklasse von `Enemy` in `scripts/game/actors/enemies/`, in
   `Enemy.KINDS`/`NAMES` eintragen, Angriffe als `Attack.make({...})`. Die Kampftests
   prüfen automatisch jeden Angriff (Block, Parade, Ausweichen).
@@ -90,6 +92,8 @@ Projekt fortführen. Sprache im Projekt: **Deutsch** (Kommentare, Doku, Spieltex
 
 - Linux-Build wurde exportiert, aber mangels Linux/WSL auf dem Entwicklungsrechner
   nicht gestartet.
+- Getestetes Android-Gerät: Anbernic RG552 (APK per Dateiübertragung installiert; ADB kam dort
+  nicht zustande).
 - Android-APK ist mit dem Debug-Keystore signiert. Für den Play Store einen
   Release-Keystore anlegen (nicht ins Git!).
 - Der Autopilot (`tests/autopilot.gd`) eignet sich als Balancing-Werkzeug: Der

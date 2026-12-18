@@ -44,6 +44,12 @@ Ausführlich: [leistung.md](leistung.md) (Ruckeln im Browser), [eingabe.md](eing
 | Messmodus im Browser legte einen echten Spielstand an | `persist = false` für Mess-Partien |
 | Leistungszahlen im integrierten Browser-Fenster unbrauchbar | Ausgeblendete Browserfenster werden gedrosselt → Messung mit externem Chrome über CDP (`tools/browser_perf.js`) |
 
+## Gamepad auf Android-Handhelds
+
+| Problem | Ursache | Lösung |
+|---|---|---|
+| Auf dem Anbernic RG552 reagierten A, B, X, Y im Spiel nicht; Menü-Navigation mit Steuerkreuz und Stick ging | `Settings.apply_input()` legte `InputEventJoypadButton`/`-Motion` ohne Geräteangabe an. Godot setzt dann `device = 0`, die Aktion passt nur zum ersten Controller. Das eingebaute Pad des Handhelds hat eine andere Nummer. Die Menüs nutzen Godots Standardaktionen (`ui_*`), die für alle Geräte gelten (`device = -1`) | Alle Gamepad-Ereignisse mit `device = -1` (`Settings.ALL_DEVICES`). Eingabetest 9b prüft Controller mit Gerätenummer 1, 2, 3, 5. Live-Anzeige „Zuletzt erkannt“ unter Einstellungen → Gamepad & Maus |
+
 ## Oberfläche
 
 | Problem | Lösung |
