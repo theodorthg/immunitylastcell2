@@ -226,8 +226,8 @@ slide('Plattformen', header(TO, 'Ein Projekt, vier Plattformen')
       + cards([('Web', 'WebGL 2, ohne Threads\nläuft auf jedem Webspace'), ('Windows', 'Tastatur + Maus, Gamepad\n106 MB, gestartet'),
                ('Linux', 'x86_64, 78 MB\ngebaut'), ('Android', 'Querformat, Touch / D-Pad\nAPK 57 MB')],
               cols=4, h=6.0, gs='gCardT', big='tCardBig', small='tCardSmall'))
-cmds = ('git clone https://github.com/<konto>/immunitycell2.git\n'
-        'cd immunitycell2\n'
+cmds = ('git clone https://github.com/theodorthg/immunitylastcell2.git\n'
+        'cd immunitylastcell2\n'
         'powershell -File tools\\setup.ps1     # Godot 4.8 + Templates\n'
         'tools\\godot\\Godot_v4.8-stable_win64.exe --path . -e\n'
         'tools/run_tests.sh                   # alle Tests')

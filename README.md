@@ -44,8 +44,8 @@ Im letzten Moment blocken heißt **Parade**: Der Gegner taumelt und Geschosse fl
 ## Schnellstart (Entwicklung)
 
 ```powershell
-git clone https://github.com/theodorthg/immunitycell2.git
-cd immunitycell2
+git clone https://github.com/theodorthg/immunitylastcell2.git
+cd immunitylastcell2
 powershell -ExecutionPolicy Bypass -File tools\setup.ps1      # Godot 4.8 + Export-Templates
 tools\godot\Godot_v4.8-stable_win64.exe --path . -e           # Editor öffnen
 ```
