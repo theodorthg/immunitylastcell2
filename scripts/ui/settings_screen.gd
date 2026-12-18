@@ -1,15 +1,20 @@
 class_name SettingsScreen
 extends UiScreen
-## Einstellungen in Reitern: Audio, Spiel, Tastatur (frei belegbar), Touch, Gamepad & Maus.
+## Einstellungen in Reitern: Audio, Spiel, Tastatur, Touch, Gamepad, Maus.
+## Tastatur, Gamepad und Maus sind frei belegbar (gemeinsame Erfassung „capture“).
 ## Änderungen wirken sofort und werden sofort gespeichert.
 
+## Laufende Erfassung einer neuen Belegung: Art "key" | "pad" | "mouse".
+var capture_kind := ""
 var capture_action := ""
 var capture_slot := -1
 var capture_button: Button
+var capture_age := 0.0   ## Sekunden seit Beginn der Erfassung
+const CAPTURE_TIMEOUT_MS := 6000   ## ohne Tastatur bricht Warten die Erfassung ab
 var pad_probe: Label
 var tabs: TabContainer
 var pad_list: Label
-var key_buttons := {}     ## "action:slot" -> Button
+var key_buttons := {}     ## "art:action:slot" -> Button
 
 
 func _init() -> void:
@@ -26,8 +31,9 @@ func _build() -> void:
 	tabs.add_child(_tab_keys())
 	tabs.add_child(_tab_touch())
 	tabs.add_child(_tab_pad())
+	tabs.add_child(_tab_mouse())
 	v.add_child(tabs)
-	v.add_child(UiTheme.label("LB / RB oder Bild↑ / Bild↓: Reiter wechseln", 15, Gfx.TEXT_DIM, false, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UiTheme.label("LB / RB oder Bild auf / Bild ab: Reiter wechseln", 15, Gfx.TEXT_DIM, false, HORIZONTAL_ALIGNMENT_CENTER))
 	var back_b := UiTheme.button("Zurück", func() -> void: _on_cancel(), 260)
 	v.add_child(UiTheme.centered(back_b))
 	back_b.get_parent().custom_minimum_size = Vector2(0, 60)
@@ -136,37 +142,54 @@ func _tab_game() -> Control:
 
 func _tab_keys() -> Control:
 	var p := _page("Tastatur")
+	_bind_header(p, ["Taste 1", "Taste 2"])
+	for pair in Settings.ACTIONS:
+		_bind_row(p, "key", str(pair[0]), str(pair[1]), 2)
+	p.get_child(0).add_child(UiTheme.button("Standardbelegung", func() -> void:
+		Settings.reset_keys()
+		_refresh_keys(), 300))
+	p.get_child(0).add_child(UiTheme.label("Feld wählen, dann neue Taste drücken (Esc bricht ab). Doppelt belegte Tasten werden getauscht.", 15, Gfx.TEXT_DIM))
+	return p
+
+
+## Kopfzeile einer Belegungstabelle.
+func _bind_header(p: ScrollContainer, cols: Array) -> void:
 	var head := UiTheme.hbox(20)
 	var l0 := UiTheme.label("Aktion", 16, Gfx.TEXT_DIM)
 	l0.custom_minimum_size = Vector2(300, 0)
 	head.add_child(l0)
-	var l1 := UiTheme.label("Taste 1", 16, Gfx.TEXT_DIM)
-	l1.custom_minimum_size = Vector2(200, 0)
-	head.add_child(l1)
-	head.add_child(UiTheme.label("Taste 2", 16, Gfx.TEXT_DIM))
+	for c in cols:
+		var l := UiTheme.label(str(c), 16, Gfx.TEXT_DIM)
+		l.custom_minimum_size = Vector2(220, 0)
+		head.add_child(l)
 	p.get_child(0).add_child(head)
-	for pair in Settings.ACTIONS:
-		var a: String = pair[0]
-		var h := UiTheme.hbox(20)
-		var l := UiTheme.label(str(pair[1]), 19)
-		l.custom_minimum_size = Vector2(300, 0)
-		h.add_child(l)
-		for slot in 2:
-			var b := Button.new()
-			b.custom_minimum_size = Vector2(200, 40)
-			b.add_theme_font_override("font", Gfx.font_body())
-			b.add_theme_font_size_override("font_size", 18)
-			b.text = Settings.key_name(int(Settings.keys[a][slot]))
-			b.pressed.connect(_start_capture.bind(a, slot, b))
-			key_buttons["%s:%d" % [a, slot]] = b
-			h.add_child(b)
-		p.get_child(0).add_child(h)
-	var reset := UiTheme.button("Standardbelegung", func() -> void:
-		Settings.reset_keys()
-		_refresh_keys(), 300)
-	p.get_child(0).add_child(reset)
-	p.get_child(0).add_child(UiTheme.label("Feld anklicken, dann neue Taste drücken (Esc bricht ab). Doppelt belegte Tasten werden getauscht.", 15, Gfx.TEXT_DIM))
-	return p
+
+
+## Eine Zeile: Aktionsname + `slots` Felder, die eine neue Belegung erfassen.
+func _bind_row(p: ScrollContainer, kind: String, a: String, title: String, slots: int) -> void:
+	var h := UiTheme.hbox(20)
+	var l := UiTheme.label(title, 19)
+	l.custom_minimum_size = Vector2(300, 0)
+	h.add_child(l)
+	for slot in slots:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(220, 40)
+		b.add_theme_font_override("font", Gfx.font_body())
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(_start_capture.bind(kind, a, slot, b))
+		key_buttons["%s:%s:%d" % [kind, a, slot]] = b
+		h.add_child(b)
+	p.get_child(0).add_child(h)
+	_refresh_keys()
+
+
+func _binding_text(kind: String, a: String, slot: int) -> String:
+	match kind:
+		"pad":
+			return Settings.pad_name(int(Settings.pad[a][slot]))
+		"mouse":
+			return Settings.mouse_name(int(Settings.mouse[a]))
+	return Settings.key_name(int(Settings.keys[a][slot]))
 
 
 func _tab_touch() -> Control:
@@ -178,29 +201,46 @@ func _tab_touch() -> Control:
 
 
 func _tab_pad() -> Control:
-	var p := _page("Gamepad & Maus")
-	var rows := [
-		["Laufen", "D-Pad / linker Stick"], ["Springen", "A  (oder D-Pad hoch)"], ["Angriff", "X"],
-		["Blocken / Parieren", "LB / L2"], ["Ausweichrolle", "B"], ["Zytokin-Puls", "Y"],
-		["Antikörper-Wurf", "RB"], ["Zellreparatur", "R2 / rechter Stick drücken"], ["Pause / Menü", "Start oder Select"],
-		["Menü: Bestätigen / Zurück", "A / B"],
-		["Maus: Angriff / Block", "Linksklick / Rechtsklick"], ["Maus: Rolle", "Mittelklick"],
-		["Maus: Fähigkeiten", "Seitentasten 1 / 2"],
-	]
-	for r in rows:
-		var h := UiTheme.hbox(20)
-		var l := UiTheme.label(str(r[0]), 18)
-		l.custom_minimum_size = Vector2(380, 0)
-		h.add_child(l)
-		h.add_child(UiTheme.label(str(r[1]), 18, Gfx.GOLD))
-		p.get_child(0).add_child(h)
-	p.get_child(0).add_child(UiTheme.label("Bluetooth-D-Pads werden als Gamepad erkannt.", 15, Gfx.TEXT_DIM))
+	var p := _page("Gamepad")
+	var layout_hint := UiTheme.label("", 15, Gfx.TEXT_DIM)
+	_row(p, "Tastenlayout", _option(Settings.PAD_LAYOUTS, Settings.pad_layout, func(i: int) -> void:
+		Settings.set_pad_layout(i)
+		layout_hint.text = _pad_help()
+		_refresh_keys()))
+	_bind_header(p, ["Taste 1", "Taste 2"])
+	for pair in Settings.ACTIONS:
+		_bind_row(p, "pad", str(pair[0]), str(pair[1]), 2)
+	p.get_child(0).add_child(UiTheme.label("Linker Stick: Laufen (fest)", 16, Gfx.TEXT_DIM))
+	p.get_child(0).add_child(UiTheme.button("Standardbelegung", func() -> void:
+		Settings.reset_pad()
+		_refresh_keys(), 300))
+	layout_hint.text = _pad_help()
+	layout_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.get_child(0).add_child(layout_hint)
 	# Eingabetest: zeigt live, was das Spiel empfängt (hilft bei Handhelds
 	# und Controllern, die ihre Tasten ungewöhnlich melden).
 	pad_list = UiTheme.label(_pad_names(), 16, Gfx.TEXT_DIM)
 	p.get_child(0).add_child(pad_list)
 	pad_probe = UiTheme.label("Eingabetest: beliebige Taste drücken …", 18, Gfx.TEXT)
 	p.get_child(0).add_child(pad_probe)
+	return p
+
+
+func _pad_help() -> String:
+	return ("Menü: %s. Stimmen A und B nicht mit den Aufdrucken überein, das andere Tastenlayout wählen.\n"
+		+ "Feld wählen, dann neue Taste oder Trigger drücken (Esc oder 6 s warten bricht ab). Doppelt belegte Tasten werden getauscht.") % Settings.pad_menu_hint()
+
+
+func _tab_mouse() -> Control:
+	var p := _page("Maus")
+	_bind_header(p, ["Maustaste"])
+	for pair in Settings.ACTIONS:
+		if str(pair[0]) in Settings.MOUSE_ACTIONS:
+			_bind_row(p, "mouse", str(pair[0]), str(pair[1]), 1)
+	p.get_child(0).add_child(UiTheme.button("Standardbelegung", func() -> void:
+		Settings.reset_mouse()
+		_refresh_keys(), 300))
+	p.get_child(0).add_child(UiTheme.label("Feld wählen, dann gewünschte Maustaste drücken (Esc bricht ab). Laufen und Pause bleiben auf Tastatur/Gamepad.\nIm Spiel wirken Mausklicks nur bei echter Maus, nicht beim Tippen auf den Bildschirm.", 15, Gfx.TEXT_DIM))
 	return p
 
 
@@ -218,7 +258,8 @@ func _pad_names() -> String:
 static func describe_input(event: InputEvent) -> String:
 	var what := ""
 	if event is InputEventJoypadButton:
-		what = "Gamepad-Taste %d" % (event as InputEventJoypadButton).button_index
+		var bi := (event as InputEventJoypadButton).button_index
+		what = "Gamepad-Taste %d (%s)" % [bi, Settings.pad_name(bi)]
 	elif event is InputEventJoypadMotion:
 		var jm := event as InputEventJoypadMotion
 		what = "Gamepad-Achse %d = %.1f" % [jm.axis, jm.axis_value]
@@ -235,14 +276,36 @@ static func describe_input(event: InputEvent) -> String:
 	return "%s · Gerät %d · %s" % [what, event.device, ", ".join(acts) if not acts.is_empty() else "keine Spielaktion"]
 
 
-func _start_capture(a: String, slot: int, b: Button) -> void:
+func _start_capture(kind: String, a: String, slot: int, b: Button) -> void:
+	if capture_action != "":
+		return
+	capture_kind = kind
 	capture_action = a
 	capture_slot = slot
 	capture_button = b
-	b.text = "Taste drücken …"
+	capture_age = 0.0
+	b.text = {"pad": "Gamepad-Taste …", "mouse": "Maustaste …"}.get(kind, "Taste drücken …")
 
 
-## Wechselt den Reiter (Gamepad LB/RB, Bild↑/↓) und setzt den Fokus auf das
+func _process(delta: float) -> void:
+	if capture_action != "":
+		capture_age += delta
+		if capture_age * 1000.0 > CAPTURE_TIMEOUT_MS:
+			_end_capture()
+
+
+func _end_capture() -> void:
+	_refresh_keys()
+	var b := capture_button
+	capture_kind = ""
+	capture_action = ""
+	capture_slot = -1
+	capture_button = null
+	if b and is_instance_valid(b):
+		b.grab_focus()
+
+
+## Wechselt den Reiter (Gamepad LB/RB, Bild auf/ab) und setzt den Fokus auf das
 ## erste bedienbare Element, damit D-Pad und A sofort weiterarbeiten.
 func switch_tab(step: int) -> void:
 	tabs.current_tab = wrapi(tabs.current_tab + step, 0, tabs.get_tab_count())
@@ -288,28 +351,43 @@ func _input(event: InputEvent) -> void:
 			pad_list.text = _pad_names()
 	if capture_action == "":
 		return
+	_capture(event)
+
+
+## Wertet ein Ereignis während der Erfassung aus. Jedes passende Ereignis wird
+## verschluckt, damit z. B. A nicht zugleich den Knopf erneut auslöst.
+func _capture(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
-		var k := event as InputEventKey
 		get_viewport().set_input_as_handled()
+		var k := event as InputEventKey
 		var code := k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
-		if code == KEY_ESCAPE:
-			_refresh_keys()
-		else:
+		if code != KEY_ESCAPE and capture_kind == "key":
 			Settings.rebind(capture_action, capture_slot, code)
-			_refresh_keys()
 			Audio.play("ui_select")
-		var b := capture_button
-		capture_action = ""
-		capture_slot = -1
-		capture_button = null
-		if b:
-			b.grab_focus()
+		_end_capture()
+		return
+	if capture_kind == "pad":
+		var pc := Settings.pad_code_of(event)
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled()
+		if pc != Settings.PAD_NONE:
+			Settings.rebind_pad(capture_action, capture_slot, pc)
+			Audio.play("ui_select")
+			_end_capture()
+	elif capture_kind == "mouse" and event is InputEventMouseButton and event.is_pressed() \
+			and event.device != InputEvent.DEVICE_ID_EMULATION:
+		var mb := (event as InputEventMouseButton).button_index
+		if mb in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]:
+			get_viewport().set_input_as_handled()
+			Settings.rebind_mouse(capture_action, mb)
+			Audio.play("ui_select")
+			_end_capture()
 
 
 func _refresh_keys() -> void:
 	for key in key_buttons:
 		var parts: PackedStringArray = str(key).split(":")
-		(key_buttons[key] as Button).text = Settings.key_name(int(Settings.keys[parts[0]][int(parts[1])]))
+		(key_buttons[key] as Button).text = _binding_text(parts[0], parts[1], int(parts[2]))
 
 
 func _on_cancel() -> void:

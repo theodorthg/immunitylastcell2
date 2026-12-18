@@ -56,6 +56,10 @@ Ausführlich: [leistung.md](leistung.md) (Ruckeln im Browser), [eingabe.md](eing
 | Touch-Steuerung ließ sich am RG552 nicht abschalten | Die Wahl gab es (Einstellungen → Touch), aber A wirkte im Menü nicht und Reiter ließen sich mit dem Gamepad kaum wechseln | A/B-Fix (s. o.) plus LB/RB bzw. Bild↑/↓ wechseln Reiter und fokussieren das erste Element; UI-Test stellt Touch nur per Gamepad auf „Aus“ |
 | ADB fand das RG552 nicht | Das Gerät meldete sich nur als Dateiübertragung (USB-PID 0007), die ADB-Schnittstelle (PID 0017) fehlte. Zusätzlich blockiert eine Windows-Firewall-Regel eingehend `tools/android-sdk/platform-tools/adb.exe` (betrifft nur ADB über WLAN, nicht USB) | APK per Dateiübertragung (MTP) in „Download“ kopiert und am Gerät installiert |
 
+| A und B am RG552 vertauscht | Godot zählt Gamepad-Tasten nach Position (A = unten). Das RG552 trägt „A“ rechts (Nintendo-Anordnung) | Tastenlayout „Nintendo / Handheld“ (tauscht A↔B, X↔Y inkl. Menü) und freie Gamepad-/Maus-Belegung |
+| Pfeilzeichen (↑↓←→) erschienen als Kästchen | Die eingebettete Schrift enthält keine Pfeile | In Spieltexten ausgeschrieben („D-Pad hoch“, „Bild auf“) |
+| Test „Erfassung bricht nach 6 s ab“ schlug fehl | Testlauf mit fester Bildrate: Spielzeit läuft schneller als die Wanduhr (`Time.get_ticks_msec`) | Wartezeit über `delta` in `_process` zählen |
+
 ## Oberfläche
 
 | Problem | Lösung |

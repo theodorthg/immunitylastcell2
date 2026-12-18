@@ -56,6 +56,20 @@ func click(button: MouseButton) -> void:
 		Input.parse_input_event(ev)
 
 
+## Gamepad-Taste drücken, `hold` Physikschritte halten, loslassen.
+func pad_tap(b: JoyButton, hold := 1) -> void:
+	var e := InputEventJoypadButton.new()
+	e.device = 1
+	e.button_index = b
+	e.pressed = true
+	Input.parse_input_event(e)
+	await phys(hold)
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await phys(2)
+
+
 func fresh_room() -> Player:
 	var r := RunState.create("Eingabe", 0, 1)
 	main._end_game()
@@ -75,6 +89,11 @@ func fresh_room() -> Player:
 func _go() -> void:
 	await get_tree().process_frame
 	Input.use_accumulated_input = false
+	# Standardbelegung erzwingen (die Testdatei könnte Reste früherer Läufe enthalten)
+	Settings.pad_layout = 0
+	Settings.reset_keys()
+	Settings.reset_pad()
+	Settings.reset_mouse()
 	print("== Eingabe ohne Verluste ==")
 	var p := await fresh_room()
 
@@ -237,6 +256,47 @@ func _go() -> void:
 		await phys()
 	var got := p.ctrl.presses_taken - start
 	check(got == sent, "Dauerfeuer: %d von %d Drücken angekommen (keiner hängt im Puffer)" % [got, sent])
+
+	# 11) Frei belegbares Gamepad: X und RB tauschen, Tausch statt Doppelbelegung
+	print("== Umbelegung Gamepad / Maus ==")
+	p = await fresh_room()
+	Settings.rebind_pad("attack", 0, JOY_BUTTON_RIGHT_SHOULDER)
+	check(int(Settings.pad["skill2"][0]) == JOY_BUTTON_X, "Doppelt belegte Gamepad-Taste wird getauscht (RB ↔ X)")
+	await pad_tap(JOY_BUTTON_RIGHT_SHOULDER)
+	check(p.state == "attack", "Umbelegt: RB greift an")
+	await phys(60)
+	Settings.reset_pad()
+
+	# 12) Layout Nintendo/Handheld: rechte Taste (Code 1, Aufdruck „A“) springt und bestätigt
+	Settings.set_pad_layout(1)
+	check(Settings.pad_name(JOY_BUTTON_B) == "A" and Settings.pad_name(JOY_BUTTON_A) == "B", "Nintendo-Layout beschriftet A rechts, B unten")
+	var ok_accept := false
+	for ev in InputMap.action_get_events("ui_accept"):
+		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+			ok_accept = true
+	check(ok_accept, "Nintendo-Layout: Menü bestätigt mit der rechten Taste (Aufdruck A)")
+	var y2 := p.position.y
+	await pad_tap(JOY_BUTTON_B, 6)
+	check(p.position.y < y2 - 20.0, "Nintendo-Layout: Aufdruck A (rechte Taste) springt")
+	await phys(60)
+	await pad_tap(JOY_BUTTON_A)
+	check(p.state == "dodge", "Nintendo-Layout: Aufdruck B (untere Taste) rollt")
+	await phys(60)
+	Settings.set_pad_layout(0)
+	check(int(Settings.pad["jump"][0]) == JOY_BUTTON_A, "Zurück auf Xbox-Layout: A unten springt wieder")
+
+	# 13) Maus frei belegbar: Linksklick auf Ausweichen legt Angriff auf Mittelklick
+	Settings.rebind_mouse("dodge", MOUSE_BUTTON_LEFT)
+	check(int(Settings.mouse["attack"]) == MOUSE_BUTTON_MIDDLE, "Doppelt belegte Maustaste wird getauscht")
+	click(MOUSE_BUTTON_LEFT)
+	await phys(2)
+	check(p.state == "dodge", "Umbelegt: Linksklick rollt")
+	await phys(60)
+	click(MOUSE_BUTTON_MIDDLE)
+	await phys(2)
+	check(p.state == "attack", "Umbelegt: Mittelklick greift an")
+	await phys(60)
+	Settings.reset_mouse()
 
 	print("Ergebnis: %d bestanden, %d fehlgeschlagen" % [passes, fails])
 	get_tree().quit(0 if fails == 0 else 1)

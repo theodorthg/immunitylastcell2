@@ -116,8 +116,8 @@ func _draw() -> void:
 	# Fähigkeiten
 	var sk_y := y + 104
 	var sx := x + 20 + pl.max_heal * 26
-	_skill_icon(Vector2(sx + 20, sk_y), "Puls", Settings.hint("skill1"), pl.atp >= Player.PULSE_COST, pl.color)
-	_skill_icon(Vector2(sx + 70, sk_y), "Anti", Settings.hint("skill2"), pl.atp >= Player.ANTIBODY_COST, Color(0.6, 0.9, 1.0))
+	_skill_icon(Vector2(sx + 20, sk_y), "Puls", _short_hint("skill1"), pl.atp >= Player.PULSE_COST, pl.color)
+	_skill_icon(Vector2(sx + 70, sk_y), "Anti", _short_hint("skill2"), pl.atp >= Player.ANTIBODY_COST, Color(0.6, 0.9, 1.0))
 	# Mutationen
 	var mx := x
 	var my := y + 134
@@ -203,3 +203,10 @@ func _skill_icon(c: Vector2, name: String, key: String, ready: bool, col: Color)
 	var font := Gfx.font_body()
 	var w := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	draw_string(font, c + Vector2(-w * 0.5, 30), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Gfx.TEXT_DIM)
+
+
+## Tastenhinweis am Fähigkeitssymbol – passend zum zuletzt benutzten Gerät.
+func _short_hint(action: String) -> String:
+	if game and game.last_device == "pad":
+		return Settings.pad_hint(action).get_slice(" /", 0)
+	return Settings.hint(action)

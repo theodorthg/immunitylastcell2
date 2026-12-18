@@ -22,7 +22,7 @@ Gewebe bis ins septische Herz zum Boss **Septikor**.
 Engine: **Godot 4.8 stable** (GDScript, Renderer „GL Compatibility“), siehe
 [ADR 0001](docs/adr/0001-godot-4-8-gdscript-compatibility.md).
 
-## Steuerung (Standard, änderbar unter Einstellungen → Tastatur)
+## Steuerung (Standard; Tastatur, Gamepad und Maus frei belegbar unter Einstellungen)
 
 | Aktion | Tastatur | Maus | Gamepad |
 |---|---|---|---|
@@ -36,9 +36,13 @@ Engine: **Godot 4.8 stable** (GDScript, Renderer „GL Compatibility“), siehe
 | Zellreparatur (heilen) | H / R | – | RT / rechter Stick drücken |
 | Durch Plattform fallen | S + Springen | – | runter + A |
 | Pause / Menü | Esc / P | Pause-Knopf | Start oder Select |
-| Einstellungen: Reiter wechseln | Bild↑ / Bild↓ | Reiter antippen | LB / RB |
+| Einstellungen: Reiter wechseln | Bild auf / Bild ab | Reiter antippen | LB / RB |
 | Menü: Bestätigen / Zurück | Enter / Esc | Klick | A / B |
 | Vollbild (Desktop) | F11 | – | – |
+
+Stimmen A und B am Gamepad nicht mit den Aufdrucken überein (Nintendo-Layout, viele
+Handhelds wie das Anbernic RG552), unter **Einstellungen → Gamepad → Tastenlayout**
+„Nintendo / Handheld“ wählen. Das tauscht A↔B und X↔Y, auch fürs Bestätigen im Menü.
 
 Rot leuchtende Angriffe (mit Warndreieck) sind **nicht blockbar**: ausweichen oder springen.
 Im letzten Moment blocken heißt **Parade**: Der Gegner taumelt und Geschosse fliegen zurück.

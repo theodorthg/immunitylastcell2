@@ -197,18 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Maus -> Aktionen (nur echte Maus, nicht vom Touch emulierte Ereignisse)
 	if event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and state == "play":
 		var mb := event as InputEventMouseButton
-		var action := ""
-		match mb.button_index:
-			MOUSE_BUTTON_LEFT:
-				action = "attack"
-			MOUSE_BUTTON_RIGHT:
-				action = "block"
-			MOUSE_BUTTON_MIDDLE:
-				action = "dodge"
-			MOUSE_BUTTON_XBUTTON1:
-				action = "skill1"
-			MOUSE_BUTTON_XBUTTON2:
-				action = "skill2"
+		var action := Settings.mouse_action(mb.button_index)   # frei belegbar (Einstellungen → Maus)
 		if action != "":
 			var ev := InputEventAction.new()
 			ev.action = action
@@ -318,18 +307,16 @@ func key_label(action: String) -> String:
 			return {"move": "Stick links", "jump": "Sprung", "attack": "Hieb", "block": "Block", "dodge": "Rolle",
 				"skill1": "Puls", "skill2": "Anti", "heal": "Heil"}.get(action, action)
 		"pad":
-			return {"move": "D-Pad/Stick", "jump": "A", "attack": "X", "block": "LB/L2", "dodge": "B",
-				"skill1": "Y", "skill2": "RB", "heal": "R2"}.get(action, action)
-	match action:
-		"move":
-			return "%s/%s" % [Settings.hint("move_left"), Settings.hint("move_right")]
-		"attack":
-			return Settings.hint("attack") + " / Linksklick"
-		"block":
-			return Settings.hint("block") + " / Rechtsklick"
-		"dodge":
-			return Settings.hint("dodge") + " / Mittelklick"
-	return Settings.hint(action)
+			if action == "move":
+				return "D-Pad/Stick"
+			return Settings.pad_hint(action)
+	if action == "move":
+		return "%s/%s" % [Settings.hint("move_left"), Settings.hint("move_right")]
+	var txt := Settings.hint(action)
+	var mb := int(Settings.mouse.get(action, MOUSE_BUTTON_NONE))
+	if mb != MOUSE_BUTTON_NONE:
+		txt += " / " + Settings.mouse_name(mb)
+	return txt
 
 
 func _hint_text(id: String) -> String:

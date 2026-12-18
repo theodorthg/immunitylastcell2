@@ -86,6 +86,8 @@ Projekt fortführen. Sprache im Projekt: **Deutsch** (Kommentare, Doku, Spieltex
 - Neue Gegner: Unterklasse von `Enemy` in `scripts/game/actors/enemies/`, in
   `Enemy.KINDS`/`NAMES` eintragen, Angriffe als `Attack.make({...})`. Die Kampftests
   prüfen automatisch jeden Angriff (Block, Parade, Ausweichen).
+- Keine Pfeil- oder Sonderzeichen außerhalb der Schrift in Spieltexten (↑↓←→ erscheinen
+  als Kästchen); „–“, „…“ und Umlaute gehen.
 - Commit-Nachrichten auf Deutsch.
 
 ## Offene Punkte / Ideen

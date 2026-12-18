@@ -82,6 +82,36 @@ func _go() -> void:
 		check(Settings.touch_mode == 2, "Touch-Steuerung per Gamepad auf „Aus“ gestellt (Modus %d)" % Settings.touch_mode)
 	await pad(JOY_BUTTON_LEFT_SHOULDER)
 	check(st.tabs.current_tab == 2, "LB wechselt zurück")
+	# Gamepad-Umbelegung über die Oberfläche: Feld „Angriff/Taste 1“ wählen,
+	# A startet die Erfassung, RB wird übernommen (A selbst darf nicht zählen).
+	for i in 2:
+		await pad(JOY_BUTTON_RIGHT_SHOULDER)
+	check(st.tabs.get_tab_title(st.tabs.current_tab) == "Gamepad", "Reiter „Gamepad“ erreichbar")
+	(st.key_buttons["pad:attack:0"] as Button).grab_focus()
+	await pad(JOY_BUTTON_A)
+	check(st.capture_action == "attack", "A startet die Erfassung für „Angriff“")
+	await pad(JOY_BUTTON_RIGHT_SHOULDER)
+	check(int(Settings.pad["attack"][0]) == JOY_BUTTON_RIGHT_SHOULDER and st.capture_action == "", "Neue Gamepad-Taste übernommen (RB)")
+	check((st.key_buttons["pad:attack:0"] as Button).text == "RB / R1", "Feld zeigt die neue Taste")
+	(st.key_buttons["pad:skill1:0"] as Button).grab_focus()
+	await pad(JOY_BUTTON_A)
+	await get_tree().create_timer(SettingsScreen.CAPTURE_TIMEOUT_MS / 1000.0 + 0.5).timeout
+	await frames(3)
+	check(st.capture_action == "" and int(Settings.pad["skill1"][0]) == JOY_BUTTON_Y, "Erfassung bricht nach Wartezeit ohne Änderung ab")
+	Settings.reset_pad()
+	# Maus: Erfassung per Seitentaste
+	await pad(JOY_BUTTON_RIGHT_SHOULDER)
+	check(st.tabs.get_tab_title(st.tabs.current_tab) == "Maus", "Reiter „Maus“ erreichbar")
+	(st.key_buttons["mouse:jump:0"] as Button).pressed.emit()
+	var mev := InputEventMouseButton.new()
+	mev.button_index = MOUSE_BUTTON_XBUTTON1
+	mev.pressed = true
+	mev.position = Vector2(5, 5)
+	Input.parse_input_event(mev)
+	await frames(3)
+	check(int(Settings.mouse["jump"]) == MOUSE_BUTTON_XBUTTON1 and int(Settings.mouse["skill1"]) == MOUSE_BUTTON_NONE,
+		"Maustaste übernommen, alte Belegung getauscht")
+	Settings.reset_mouse()
 	Settings.touch_mode = mode0
 	Settings.save_settings()
 	await pad(JOY_BUTTON_B)
