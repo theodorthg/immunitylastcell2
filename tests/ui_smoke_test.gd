@@ -64,6 +64,26 @@ func _go() -> void:
 			(b as Button).grab_focus()
 	await pad(JOY_BUTTON_A)
 	check(main.screen is SettingsScreen, "Gamepad A öffnet den fokussierten Menüpunkt")
+	# Touch-Steuerung nur mit dem Gamepad abschalten: RB bis zum Reiter „Touch“,
+	# A öffnet die Auswahl, D-Pad runter, A wählt.
+	var st := main.screen as SettingsScreen
+	var mode0 := Settings.touch_mode
+	for i in 3:
+		await pad(JOY_BUTTON_RIGHT_SHOULDER)
+	check(st.tabs.get_tab_title(st.tabs.current_tab) == "Touch", "RB wechselt die Reiter (jetzt „%s“)" % st.tabs.get_tab_title(st.tabs.current_tab))
+	var fo := get_viewport().gui_get_focus_owner()
+	check(fo is OptionButton, "Nach dem Reiterwechsel hat die Touch-Auswahl den Fokus")
+	if fo is OptionButton:
+		(fo as OptionButton).select(0)
+		await pad(JOY_BUTTON_A)
+		await pad(JOY_BUTTON_DPAD_DOWN)
+		await pad(JOY_BUTTON_DPAD_DOWN)
+		await pad(JOY_BUTTON_A)
+		check(Settings.touch_mode == 2, "Touch-Steuerung per Gamepad auf „Aus“ gestellt (Modus %d)" % Settings.touch_mode)
+	await pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(st.tabs.current_tab == 2, "LB wechselt zurück")
+	Settings.touch_mode = mode0
+	Settings.save_settings()
 	await pad(JOY_BUTTON_B)
 	check(main.screen is MainMenu, "Gamepad B führt zurück ins Hauptmenü")
 	for b in main.screen.find_children("*", "Button", true, false):

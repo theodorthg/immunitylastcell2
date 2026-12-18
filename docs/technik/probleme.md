@@ -53,6 +53,9 @@ Ausführlich: [leistung.md](leistung.md) (Ruckeln im Browser), [eingabe.md](eing
 | A bestätigte im Menü nur ein einziges Mal (RG552); Steuerkreuz/Stick navigierten | Godots `ui_accept` enthält in 4.8 nur Enter/Leertaste, `ui_cancel` nur Esc. Das „eine Mal“ war das Titelbild, das auf jede Taste reagiert | `Settings.apply_input()` ergänzt A → `ui_accept`, B → `ui_cancel` (device -1). UI-Test bedient Menü und Pause nur mit dem Gamepad |
 | Im Test baute jeder A-Druck das Hauptmenü neu auf | `show_menu()` direkt aufgerufen, `on_title` blieb gesetzt („beliebige Taste“ aktiv) | `_set_screen()` beendet den Titelmodus bei jedem Bildschirmwechsel |
 
+| Touch-Steuerung ließ sich am RG552 nicht abschalten | Die Wahl gab es (Einstellungen → Touch), aber A wirkte im Menü nicht und Reiter ließen sich mit dem Gamepad kaum wechseln | A/B-Fix (s. o.) plus LB/RB bzw. Bild↑/↓ wechseln Reiter und fokussieren das erste Element; UI-Test stellt Touch nur per Gamepad auf „Aus“ |
+| ADB fand das RG552 nicht | Das Gerät meldete sich nur als Dateiübertragung (USB-PID 0007), die ADB-Schnittstelle (PID 0017) fehlte. Zusätzlich blockiert eine Windows-Firewall-Regel eingehend `tools/android-sdk/platform-tools/adb.exe` (betrifft nur ADB über WLAN, nicht USB) | APK per Dateiübertragung (MTP) in „Download“ kopiert und am Gerät installiert |
+
 ## Oberfläche
 
 | Problem | Lösung |

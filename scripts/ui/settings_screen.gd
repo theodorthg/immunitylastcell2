@@ -7,6 +7,7 @@ var capture_action := ""
 var capture_slot := -1
 var capture_button: Button
 var pad_probe: Label
+var tabs: TabContainer
 var pad_list: Label
 var key_buttons := {}     ## "action:slot" -> Button
 
@@ -18,7 +19,7 @@ func _init() -> void:
 func _build() -> void:
 	var v := UiTheme.vbox(10)
 	v.add_child(UiTheme.title("EINSTELLUNGEN", 48))
-	var tabs := TabContainer.new()
+	tabs = TabContainer.new()
 	tabs.custom_minimum_size = Vector2(940, 470)
 	tabs.add_child(_tab_audio())
 	tabs.add_child(_tab_game())
@@ -26,6 +27,7 @@ func _build() -> void:
 	tabs.add_child(_tab_touch())
 	tabs.add_child(_tab_pad())
 	v.add_child(tabs)
+	v.add_child(UiTheme.label("LB / RB oder Bild↑ / Bild↓: Reiter wechseln", 15, Gfx.TEXT_DIM, false, HORIZONTAL_ALIGNMENT_CENTER))
 	var back_b := UiTheme.button("Zurück", func() -> void: _on_cancel(), 260)
 	v.add_child(UiTheme.centered(back_b))
 	back_b.get_parent().custom_minimum_size = Vector2(0, 60)
@@ -240,7 +242,44 @@ func _start_capture(a: String, slot: int, b: Button) -> void:
 	b.text = "Taste drücken …"
 
 
+## Wechselt den Reiter (Gamepad LB/RB, Bild↑/↓) und setzt den Fokus auf das
+## erste bedienbare Element, damit D-Pad und A sofort weiterarbeiten.
+func switch_tab(step: int) -> void:
+	tabs.current_tab = wrapi(tabs.current_tab + step, 0, tabs.get_tab_count())
+	Audio.play("ui_move")
+	var page := tabs.get_current_tab_control()
+	for c in page.find_children("*", "Control", true, false):
+		var ctl := c as Control
+		if ctl.focus_mode == Control.FOCUS_ALL and ctl.is_visible_in_tree():
+			ctl.grab_focus()
+			return
+
+
+func _tab_step(event: InputEvent) -> int:
+	if not event.is_pressed() or event.is_echo():
+		return 0
+	if event is InputEventJoypadButton:
+		match (event as InputEventJoypadButton).button_index:
+			JOY_BUTTON_LEFT_SHOULDER:
+				return -1
+			JOY_BUTTON_RIGHT_SHOULDER:
+				return 1
+	elif event is InputEventKey:
+		match (event as InputEventKey).keycode:
+			KEY_PAGEUP:
+				return -1
+			KEY_PAGEDOWN:
+				return 1
+	return 0
+
+
 func _input(event: InputEvent) -> void:
+	if capture_action == "" and is_visible_in_tree():
+		var step := _tab_step(event)
+		if step != 0:
+			get_viewport().set_input_as_handled()
+			switch_tab(step)
+			return
 	if pad_probe and is_instance_valid(pad_probe) and pad_probe.is_visible_in_tree() and event.is_pressed() \
 			and not event.is_echo() and not (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < 0.5):
 		var txt := describe_input(event)

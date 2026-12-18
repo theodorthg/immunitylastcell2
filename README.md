@@ -36,6 +36,7 @@ Engine: **Godot 4.8 stable** (GDScript, Renderer „GL Compatibility“), siehe
 | Zellreparatur (heilen) | H / R | – | RT / rechter Stick drücken |
 | Durch Plattform fallen | S + Springen | – | runter + A |
 | Pause / Menü | Esc / P | Pause-Knopf | Start oder Select |
+| Einstellungen: Reiter wechseln | Bild↑ / Bild↓ | Reiter antippen | LB / RB |
 | Menü: Bestätigen / Zurück | Enter / Esc | Klick | A / B |
 | Vollbild (Desktop) | F11 | – | – |
 
