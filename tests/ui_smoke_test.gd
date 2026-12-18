@@ -1,0 +1,92 @@
+extends Node
+## UI-Rauchtest: öffnet über die echte Hauptszene nacheinander Titel, Menü,
+## Einstellungen (alle Reiter), Bestenliste, Charaktererstellung, eine Partie
+## mit Pause, Todes-, Evolutions- und Siegbildschirm. Fehler im Log
+## (SCRIPT ERROR) lassen den Aufrufer (tools/run_tests) scheitern.
+
+var main: Node
+var fails := 0
+
+
+func _ready() -> void:
+	main = load("res://scenes/main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(main)
+	_go.call_deferred()
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		print("  ok    ", msg)
+	else:
+		fails += 1
+		printerr("  FEHLER ", msg)
+
+
+func _go() -> void:
+	await frames(5)
+	check(main.on_title, "Titelbild erscheint beim Start")
+	main.show_menu()
+	await frames(5)
+	var menu: Control = main.screen
+	check(menu is MainMenu, "Hauptmenü wird angezeigt")
+	var texts: Array[String] = []
+	for b in menu.find_children("*", "Button", true, false):
+		texts.append((b as Button).text)
+	for t in ["Spiel fortsetzen", "Neues Spiel", "Einstellungen", "Bestenliste"]:
+		check(texts.has(t), "Menüpunkt „%s“ vorhanden" % t)
+	var all_text := " ".join(texts)
+	check(all_text.to_lower().find("demo") < 0, "Kein „Demo“ im Hauptmenü")
+
+	main.show_settings()
+	await frames(5)
+	var tabs: TabContainer = main.screen.find_children("*", "TabContainer", true, false)[0]
+	for i in tabs.get_tab_count():
+		tabs.current_tab = i
+		await frames(3)
+	check(tabs.get_tab_count() >= 4, "Einstellungen mit %d Reitern" % tabs.get_tab_count())
+
+	SaveData.scores = [{"name": "Leukos", "color": 1, "time": 912.4, "deaths": 2, "difficulty": 1, "kills": 80, "date": "2026-12-18"}]
+	main.show_leaderboard()
+	await frames(5)
+	var labels := ""
+	for l in main.screen.find_children("*", "Label", true, false):
+		labels += (l as Label).text + " "
+	check(labels.find("Leukos") >= 0, "Bestenliste zeigt Einträge")
+
+	main.show_character()
+	await frames(10)
+	check(main.screen is CharacterScreen, "Charaktererstellung wird angezeigt")
+
+	main.start_game(RunState.create("Smoke", 3, 1))
+	await frames(30)
+	var g: Game = main.game
+	check(g != null and g.state == "play", "Partie läuft")
+	g.toggle_pause()
+	await frames(5)
+	check(g.state == "pause" and g.overlay is PauseMenu, "Pausenmenü öffnet")
+	g.toggle_pause()
+	await frames(5)
+	check(g.state == "play", "Pause wird beendet")
+	g.player.hp = 0.0
+	g.player.die()
+	await frames(200)
+	check(g.overlay is DeathScreen, "Todesbildschirm nach dem Zelltod")
+	(g.overlay as DeathScreen).retry.emit()
+	await frames(90)
+	check(g.state == "play", "Neuversuch startet den Raum")
+	g._show_evolution()
+	await frames(10)
+	check(g.overlay is EvolutionScreen, "Evolutionsbildschirm")
+	(g.overlay as EvolutionScreen).chosen.emit((g.overlay as EvolutionScreen).choices[0])
+	await frames(60)
+	check(g.run.room_index == 1, "Nach der Evolution folgt Raum II")
+	g._victory()
+	await frames(10)
+	check(g.overlay is VictoryScreen, "Siegbildschirm")
+	print("Ergebnis: %s" % ("bestanden" if fails == 0 else "%d Fehler" % fails))
+	get_tree().quit(0 if fails == 0 else 1)

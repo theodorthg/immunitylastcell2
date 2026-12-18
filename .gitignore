@@ -1,0 +1,31 @@
+# Godot
+.godot/
+*.import.tmp
+export_credentials.cfg
+
+# Lokale Werkzeuge (werden per tools/setup.ps1 bzw. tools/setup.sh geholt)
+tools/godot/
+tools/ffmpeg/
+tools/downloads/
+tools/android-sdk/
+
+# Builds (Ordner bleibt per .gdignore erhalten)
+build/*
+!build/.gdignore
+
+# Android
+*.keystore
+*.jks
+*.idsig
+
+# Claude Code: lokale, persönliche Einstellungen
+.claude/settings.local.json
+
+# Python / OS
+__pycache__/
+Thumbs.db
+.DS_Store
+
+# Rohaufnahmen des Movie-Writers (zu groß); eingebettet wird spieldurchlauf.mp4
+*.avi
+docs/media/*.ogv
